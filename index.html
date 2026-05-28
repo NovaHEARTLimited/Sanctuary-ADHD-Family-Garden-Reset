@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sanctuary Garden Quest · NovaHEART Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Nunito:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sage: #5a7a5a;
+    --sage-light: #8aab8a;
+    --sage-pale: #e8f0e8;
+    --earth: #8b6f47;
+    --earth-light: #c4a882;
+    --cream: #faf8f4;
+    --bark: #3d2e1e;
+    --moss: #3c6e47;
+    --petal: #d4a0a0;
+    --sky: #a8c4d4;
+    --gold: #c9a84c;
+    --white: #ffffff;
+    --shadow: 0 4px 20px rgba(60,80,60,0.12);
+    --shadow-lg: 0 8px 40px rgba(60,80,60,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--cream);
+    color: var(--bark);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── SCREEN MANAGER ── */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: flex; flex-direction: column; }
+
+  /* ── DECORATIVE LEAVES ── */
+  .leaf-bg {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .leaf-bg svg { position: absolute; opacity: 0.07; }
+
+  /* ── HOME SCREEN ── */
+  #home {
+    background: linear-gradient(160deg, #e8f0e8 0%, #f0ece4 50%, #e4eee8 100%);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 24px;
+    position: relative;
+  }
+
+  .brand-badge {
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--sage);
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+
+  .home-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    color: var(--moss);
+    line-height: 1.2;
+    margin-bottom: 8px;
+  }
+
+  .home-subtitle {
+    font-size: 15px;
+    color: var(--sage);
+    margin-bottom: 36px;
+    line-height: 1.6;
+    max-width: 340px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .quest-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto 40px;
+  }
+
+  .quest-card {
+    background: white;
+    border-radius: 20px;
+    padding: 22px 20px;
+    text-align: left;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: var(--shadow);
+    border: 2px solid transparent;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .quest-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: var(--accent, var(--sage-light));
+  }
+
+  .quest-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lg);
+    border-color: var(--sage-pale);
+  }
+
+  .quest-card.completed { opacity: 0.7; }
+  .quest-card.completed::after {
+    content: '✓ Done';
+    position: absolute;
+    top: 14px; right: 14px;
+    background: var(--sage-pale);
+    color: var(--moss);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 20px;
+  }
+
+  .quest-emoji { font-size: 28px; margin-bottom: 10px; display: block; }
+  .quest-name { font-family: 'Playfair Display', serif; font-size: 16px; color: var(--bark); margin-bottom: 6px; }
+  .quest-tagline { font-size: 13px; color: var(--sage); line-height: 1.4; }
+  .quest-meta { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .quest-tag {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.5px;
+    padding: 3px 10px; border-radius: 20px;
+    background: var(--sage-pale); color: var(--sage);
+  }
+
+  /* ── QUEST SCREEN ── */
+  #quest-screen {
+    background: linear-gradient(180deg, #e8f0e8 0%, var(--cream) 30%);
+    padding: 0;
+  }
+
+  .quest-header {
+    background: var(--moss);
+    color: white;
+    padding: 20px 24px 28px;
+    position: relative;
+  }
+
+  .back-btn {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: white;
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background 0.2s;
+  }
+  .back-btn:hover { background: rgba(255,255,255,0.3); }
+
+  .quest-header h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.4rem, 4vw, 2rem);
+    margin-bottom: 6px;
+  }
+
+  .quest-header p { font-size: 14px; opacity: 0.85; }
+
+  .progress-bar-wrap {
+    margin-top: 18px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 10px;
+    height: 10px;
+    overflow: hidden;
+  }
+
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #a8d8a8, #ffeb99);
+    border-radius: 10px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-label {
+    font-size: 12px;
+    opacity: 0.8;
+    margin-top: 6px;
+    text-align: right;
+  }
+
+  .steps-container {
+    padding: 24px 20px;
+    max-width: 640px;
+    margin: 0 auto;
+    width: 100%;
+    flex: 1;
+  }
+
+  .step-card {
+    background: white;
+    border-radius: 18px;
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: var(--shadow);
+    transition: all 0.3s;
+    border: 2px solid transparent;
+  }
+
+  .step-card.locked {
+    opacity: 0.4;
+    pointer-events: none;
+  }
+
+  .step-card.active {
+    border-color: var(--sage-light);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .step-card.done {
+    border-color: var(--sage-pale);
+    background: #f8faf8;
+  }
+
+  .step-type {
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--sage);
+    font-weight: 700;
+    margin-bottom: 8px;
+  }
+
+  .step-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--bark);
+    margin-bottom: 8px;
+  }
+
+  .step-card p {
+    font-size: 14px;
+    color: #4a5a4a;
+    line-height: 1.7;
+    margin-bottom: 16px;
+  }
+
+  .step-btn {
+    background: var(--moss);
+    color: white;
+    border: none;
+    padding: 14px 20px;
+    border-radius: 12px;
+    width: 100%;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  .step-btn:hover { background: #2d5236; transform: translateY(-1px); }
+  .step-btn:active { transform: translateY(0); }
+
+  .step-btn.done-btn {
+    background: var(--sage-pale);
+    color: var(--sage);
+    cursor: default;
+  }
+
+  .reset-card {
+    background: linear-gradient(135deg, #e8f4e8, #f4ece8);
+    border: 2px solid var(--earth-light);
+    border-radius: 18px;
+    padding: 24px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+
+  .reset-card .reset-icon { font-size: 36px; margin-bottom: 12px; }
+
+  .reset-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--earth);
+    margin-bottom: 10px;
+  }
+
+  .reset-card p {
+    font-size: 14px;
+    color: #5a4a3a;
+    line-height: 1.7;
+    margin-bottom: 18px;
+  }
+
+  .breath-btn {
+    background: var(--earth);
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    border-radius: 20px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .breath-btn:hover { background: #6b4f2c; }
+
+  /* ── WINS JAR ── */
+  .wins-jar-card {
+    background: linear-gradient(135deg, #fff8e8, #f8fff8);
+    border: 2px solid var(--gold);
+    border-radius: 18px;
+    padding: 24px;
+    margin-bottom: 16px;
+  }
+
+  .wins-jar-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    color: var(--bark);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .wins-jar-card p {
+    font-size: 14px;
+    color: #5a5040;
+    line-height: 1.6;
+    margin-bottom: 16px;
+  }
+
+  .wins-textarea {
+    width: 100%;
+    border: 2px solid #e0d4b8;
+    border-radius: 12px;
+    padding: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--bark);
+    background: white;
+    resize: vertical;
+    min-height: 80px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .wins-textarea:focus { border-color: var(--gold); }
+
+  .complete-btn {
+    background: linear-gradient(135deg, var(--gold), #e8b84c);
+    color: white;
+    border: none;
+    padding: 16px 20px;
+    border-radius: 14px;
+    width: 100%;
+    font-family: 'Nunito', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 14px;
+    transition: all 0.2s;
+    box-shadow: 0 4px 16px rgba(201,168,76,0.35);
+  }
+  .complete-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(201,168,76,0.45); }
+
+  /* ── CELEBRATION SCREEN ── */
+  #celebrate-screen {
+    background: linear-gradient(160deg, #e8f8e8, #f8f4e0, #e8f0f8);
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 24px;
+  }
+
+  .celebrate-emoji { font-size: 64px; margin-bottom: 20px; animation: bounce 0.8s ease infinite alternate; }
+  @keyframes bounce { to { transform: translateY(-12px); } }
+
+  .celebrate-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 5vw, 2.6rem);
+    color: var(--moss);
+    margin-bottom: 12px;
+  }
+
+  .celebrate-sub {
+    font-size: 16px;
+    color: var(--sage);
+    line-height: 1.6;
+    max-width: 360px;
+    margin: 0 auto 28px;
+  }
+
+  .win-fact {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    max-width: 420px;
+    margin: 0 auto 28px;
+    box-shadow: var(--shadow);
+    font-style: italic;
+    font-size: 16px;
+    color: var(--bark);
+    border-left: 4px solid var(--gold);
+  }
+
+  .celebrate-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 320px;
+    margin: 0 auto;
+  }
+
+  .btn-primary {
+    background: var(--moss);
+    color: white;
+    border: none;
+    padding: 16px 24px;
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: var(--shadow);
+  }
+  .btn-primary:hover { background: #2d5236; transform: translateY(-2px); }
+
+  .btn-secondary {
+    background: white;
+    color: var(--moss);
+    border: 2px solid var(--sage-pale);
+    padding: 14px 24px;
+    border-radius: 14px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--sage-light); background: var(--sage-pale); }
+
+  /* ── WINS HISTORY (Home) ── */
+  .wins-history {
+    background: white;
+    border-radius: 20px;
+    padding: 22px;
+    max-width: 960px;
+    width: 100%;
+    margin: 0 auto;
+    box-shadow: var(--shadow);
+    text-align: left;
+  }
+
+  .wins-history h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: var(--bark);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .win-entry {
+    background: var(--sage-pale);
+    border-radius: 10px;
+    padding: 12px 16px;
+    margin-bottom: 10px;
+    font-size: 14px;
+    color: var(--bark);
+    border-left: 3px solid var(--sage-light);
+  }
+
+  .win-entry .win-quest { font-weight: 700; margin-bottom: 4px; font-size: 12px; color: var(--sage); text-transform: uppercase; letter-spacing: 1px; }
+  .win-entry .win-text { line-height: 1.5; }
+
+  /* ── PRINT BUTTON ── */
+  .print-btn {
+    background: white;
+    color: var(--earth);
+    border: 2px solid var(--earth-light);
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .print-btn:hover { background: var(--earth); color: white; }
+
+  /* ── HEADER BAR ── */
+  .top-bar {
+    background: var(--moss);
+    color: white;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: relative;
+    z-index: 1;
+  }
+
+  .top-bar-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-style: italic;
+  }
+
+  .top-bar-sub { font-size: 11px; opacity: 0.7; letter-spacing: 1px; }
+
+  /* ── CRISIS TOGGLE ── */
+  .crisis-bar {
+    background: #fff5f5;
+    border: 1px solid #f4c0c0;
+    border-radius: 12px;
+    margin: 0 20px 16px;
+    overflow: hidden;
+  }
+
+  .crisis-toggle {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 12px 16px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #b05050;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .crisis-content {
+    display: none;
+    padding: 0 16px 14px;
+  }
+
+  .crisis-content.open { display: block; }
+  .crisis-content p { font-size: 13px; color: #5a3030; line-height: 1.6; margin-bottom: 6px; }
+
+  /* ── FILTERS ── */
+  .filter-bar {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-bottom: 24px;
+  }
+
+  .filter-btn {
+    background: white;
+    border: 2px solid var(--sage-pale);
+    color: var(--sage);
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn.active, .filter-btn:hover {
+    background: var(--moss);
+    color: white;
+    border-color: var(--moss);
+  }
+
+  /* ── SCROLL TO TOP ── */
+  .scroll-hint {
+    font-size: 12px;
+    color: var(--sage);
+    text-align: center;
+    padding: 20px;
+    opacity: 0.7;
+  }
+
+  /* ─────────── PRINT STYLES ─────────── */
+  @media print {
+    body { background: white; color: black; font-size: 14pt; }
+
+    #home, #celebrate-screen { display: none !important; }
+
+    .screen { display: block !important; min-height: auto; }
+
+    .quest-header {
+      background: white !important;
+      color: black !important;
+      border-bottom: 3px solid black;
+      padding: 16pt;
+    }
+
+    .back-btn, .print-btn, .step-btn, .complete-btn, .breath-btn,
+    .crisis-bar, .top-bar, .filter-bar, .scroll-hint { display: none !important; }
+
+    .step-card {
+      box-shadow: none !important;
+      border: 2px solid #ccc !important;
+      background: white !important;
+      margin-bottom: 12pt;
+      page-break-inside: avoid;
+      opacity: 1 !important;
+      pointer-events: auto !important;
+    }
+
+    .step-card.locked { opacity: 1 !important; }
+
+    .step-card h3 { font-size: 16pt; }
+    .step-card p { font-size: 13pt; line-height: 1.6; }
+    .step-type { font-size: 10pt; }
+
+    .reset-card {
+      background: white !important;
+      border: 2px solid #888;
+      page-break-inside: avoid;
+    }
+
+    .wins-jar-card {
+      background: white !important;
+      border: 2px solid #aaa;
+    }
+
+    .wins-textarea {
+      border: 2px solid #ccc;
+      min-height: 60pt;
+    }
+
+    .progress-bar-wrap { display: none; }
+
+    .print-checklist-box {
+      display: inline-block !important;
+      width: 18pt; height: 18pt;
+      border: 2px solid black;
+      border-radius: 3pt;
+      margin-right: 8pt;
+      vertical-align: middle;
+    }
+
+    h1 { font-size: 22pt; }
+
+    .steps-container { padding: 16pt; }
+
+    @page { margin: 20mm; }
+  }
+
+  .print-checklist-box { display: none; }
+
+  /* ── Fade in ── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .quest-card { animation: fadeUp 0.4s ease both; }
+  .step-card { animation: fadeUp 0.3s ease both; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════
+     HOME SCREEN
+═══════════════════════════════════════════ -->
+<div id="home" class="screen active">
+  <div class="top-bar">
+    <div>
+      <div class="top-bar-logo">🌿 Sanctuary Garden</div>
+      <div class="top-bar-sub">NovaHEART Hub</div>
+    </div>
+    <button class="print-btn" onclick="window.print()">🖨️ Print</button>
+  </div>
+
+  <div style="padding: 36px 20px 20px; position:relative; z-index:1;">
+    <div class="brand-badge">NovaHEART Hub · ADHD Family Reset</div>
+    <h1 class="home-title">Your Sanctuary<br><em>Garden Quests</em></h1>
+    <p class="home-subtitle">Small steps outside. One sense at a time.<br>No pressure. Just you and nature.</p>
+
+    <div class="filter-bar" id="filterBar">
+      <button class="filter-btn active" onclick="filterQuests('all', this)">🌿 All Quests</button>
+      <button class="filter-btn" onclick="filterQuests('calm', this)">🌊 Calm</button>
+      <button class="filter-btn" onclick="filterQuests('move', this)">🏃 Move</button>
+      <button class="filter-btn" onclick="filterQuests('sense', this)">👁️ Senses</button>
+      <button class="filter-btn" onclick="filterQuests('connect', this)">❤️ Together</button>
+    </div>
+
+    <div class="quest-grid" id="questGrid"></div>
+
+    <div class="wins-history" id="winsHistory" style="display:none;">
+      <h3>🫙 Your Wins Jar</h3>
+      <div id="winsList"></div>
+    </div>
+    <div class="scroll-hint">Tap any quest to begin · All data stays on your device</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     QUEST SCREEN
+═══════════════════════════════════════════ -->
+<div id="quest-screen" class="screen">
+  <div class="quest-header" id="questHeader">
+    <button class="back-btn" onclick="goHome()">← Back to Quests</button>
+    <h1 id="questTitle"></h1>
+    <p id="questTagline"></p>
+    <div class="progress-bar-wrap">
+      <div class="progress-bar-fill" id="progressFill" style="width:15%"></div>
+    </div>
+    <div class="progress-label" id="progressLabel">Started ✓</div>
+  </div>
+
+  <div style="max-width:640px; margin:0 auto; width:100%;">
+    <div class="crisis-bar" style="margin-top:16px;">
+      <button class="crisis-toggle" onclick="toggleCrisis()">
+        💛 Feeling overwhelmed? Tap here
+        <span id="crisisArrow">▼</span>
+      </button>
+      <div class="crisis-content" id="crisisContent">
+        <p>💛 These feelings are completely normal. Your brain is doing its best.</p>
+        <p>🌿 These sensations mean things aren't fully processed yet — not that anything is wrong with you.</p>
+        <p>🫧 You have tools: notice your breath, feel something with your hands, look for one colour around you.</p>
+        <p>🌱 You can stop this quest at any time. There is no failing here.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="steps-container" id="stepsContainer"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     CELEBRATION SCREEN
+═══════════════════════════════════════════ -->
+<div id="celebrate-screen" class="screen">
+  <div style="position:relative; z-index:1; width:100%;">
+    <div class="celebrate-emoji" id="celebrateEmoji">🌟</div>
+    <h1 class="celebrate-title" id="celebrateTitle">You did it.</h1>
+    <p class="celebrate-sub" id="celebrateSub">Every step outside is a win. You showed up for yourself today.</p>
+    <div class="win-fact" id="winFact"></div>
+    <div class="celebrate-actions">
+      <button class="btn-primary" onclick="goHome()">🌿 See More Quests</button>
+      <button class="btn-secondary" onclick="printQuestFromCelebrate()">🖨️ Print This Quest</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════
+//  QUEST DATA — 20 themed garden quests
+// ═══════════════════════════════════════════
+const QUESTS = [
+  {
+    id: 1,
+    name: "The First Step",
+    emoji: "👟",
+    tagline: "The hardest step is the one that gets you outside.",
+    category: "calm",
+    accent: "#8aab8a",
+    steps: [
+      { type: "Momentum Starter", title: "Put your shoes on", body: "That's your only job right now. Nothing else. Just shoes on feet.", sense: "touch" },
+      { type: "Movement", title: "Step outside", body: "Open the door. Stand in the doorway for a moment. Feel the change in air on your skin.", sense: "touch" },
+      { type: "Senses", title: "Notice the light", body: "Look up. Where is the brightest patch of light right now? Watch it for 10 seconds.", sense: "sight" },
+      { type: "Grounding", title: "Touch something natural", body: "Find one natural thing — grass, a leaf, soil, bark. Touch it gently and notice its texture.", sense: "touch" },
+      { type: "Reset Moment", title: "The pause", body: null, isReset: true, breathText: "Stand still. Close your eyes for just a breath. You are here. You are safe. This moment is new." },
+      { type: "Reflection", title: "One soft thing", body: "Find the softest thing you can see or touch in this space. Take a photo in your mind.", sense: "touch" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  },
+  {
+    id: 2,
+    name: "The Colour Hunt",
+    emoji: "🎨",
+    tagline: "Your eyes just need one gentle mission.",
+    category: "sense",
+    accent: "#a0b8d0",
+    steps: [
+      { type: "Warm Up", title: "Put your shoes on and step outside", body: "You've already started. You're already here.", sense: "touch" },
+      { type: "Senses", title: "Find something green", body: "How many shades of green can you spot? Count them slowly. There is no right number.", sense: "sight" },
+      { type: "Senses", title: "Find something yellow", body: "Could be a flower, a leaf going gold, sunlight on a surface. I wonder what you'll notice.", sense: "sight" },
+      { type: "Movement", title: "Walk to a different spot", body: "Move to somewhere you can see a new angle of the garden. Just 5–10 steps is enough.", sense: "move" },
+      { type: "Reset Moment", title: "Breathe with the colour", body: null, isReset: true, breathText: "Pick the colour that feels most calming to you right now. Breathe in. Imagine breathing that colour into your chest. Breathe out slowly." },
+      { type: "Senses", title: "Find something surprising", body: "What colour didn't you expect to see outside today? Even something tiny counts.", sense: "sight" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  },
+  {
+    id: 3,
+    name: "The Sound Map",
+    emoji: "🎵",
+    tagline: "Listen to where you actually are right now.",
+    category: "calm",
+    accent: "#b0a8d0",
+    steps: [
+      { type: "Start", title: "Step outside", body: "Just be in the space. No task yet. Just arrive.", sense: "move" },
+      { type: "Listening", title: "Close your eyes and listen", body: "How many sounds can you count? Start from the farthest away and work inward. Take your time.", sense: "hear" },
+      { type: "Listening", title: "Find the quietest sound", body: "What is the most subtle sound in this space? A rustle, a creak, a distant hum. Listen for it.", sense: "hear" },
+      { type: "Movement", title: "Move toward a sound", body: "Pick one sound and walk toward its source. Even just a few steps. What is making it?", sense: "move" },
+      { type: "Reset Moment", title: "Sound breathing", body: null, isReset: true, breathText: "Breathe in for 4 counts. Hold for 2. Breathe out for 6. While you breathe out, notice just one sound. Do this three times together." },
+      { type: "Listening", title: "The rarest sound", body: "What sound might you never have noticed before today? Maybe it was always here. Maybe you needed today to find it.", sense: "hear" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  },
+  {
+    id: 4,
+    name: "The Texture Trail",
+    emoji: "🪨",
+    tagline: "Your hands know things your mind forgets.",
+    category: "sense",
+    accent: "#b89870",
+    steps: [
+      { type: "Start", title: "Get outside", body: "Step out and shake your hands loose — a little wiggle. Wake your fingers up.", sense: "touch" },
+      { type: "Touch", title: "Find something rough", body: "Tree bark, a stone wall, a gravelled path. Press your fingertips gently into it. Notice every ridge.", sense: "touch" },
+      { type: "Touch", title: "Find something smooth", body: "A worn stone, a polished leaf, a glossy surface. How does smooth feel different from rough?", sense: "touch" },
+      { type: "Movement", title: "Slow walk with your hands", body: "Walk slowly and let your hands trail near surfaces without necessarily touching — just feel the air change near different materials.", sense: "move" },
+      { type: "Reset Moment", title: "Ground your hands", body: null, isReset: true, breathText: "Press both palms flat against any surface — grass, a wall, your own legs. Feel the pressure. This is real. This is now. Breathe out slowly." },
+      { type: "Touch", title: "Find the most interesting texture", body: "If you could only take one texture with you in your memory, which one from today would you choose? Touch it one more time.", sense: "touch" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  },
+  {
+    id: 5,
+    name: "The Tiny Things",
+    emoji: "🔍",
+    tagline: "The smallest details are the most alive.",
+    category: "sense",
+    accent: "#90b898",
+    steps: [
+      { type: "Start", title: "Step outside", body: "Take one slow breath before you start moving. Arrive in this space.", sense: "move" },
+      { type: "Noticing", title: "Find something smaller than your thumb", body: "A pebble, an insect, a tiny bud. Get close enough to really see it. What do you notice?", sense: "sight" },
+      { type: "Noticing", title: "Find something that is growing", body: "A seedling, moss, a new shoot on a plant. Something that is alive and getting bigger, quietly.", sense: "sight" },
+      { type: "Movement", title: "Crouch down", body: "Get down lower — even for just 30 seconds. The world looks entirely different from here. What can you see that you couldn't before?", sense: "move" },
+      { type: "Reset Moment", title: "Tiny breath", body: null, isReset: true, breathText: "Like the tiny things you've found, take a small, gentle breath — not a big one. Just a soft, quiet inhale. Then a soft quiet exhale. Do that three times. Small is enough." },
+      { type: "Noticing", title: "Something you nearly missed", body: "Look once more around you. Is there something you would have walked past five minutes ago? It's there now. You found it.", sense: "sight" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  },
+  {
+    id: 6,
+    name: "The Breathing Garden",
+    emoji: "🌬️",
+    tagline: "Let the garden breathe with you.",
+    category: "calm",
+    accent: "#a8c4c0",
+    steps: [
+      { type: "Start", title: "Step into the garden", body: "Find a spot you can stand or sit comfortably. Nowhere specific — just somewhere that feels okay.", sense: "move" },
+      { type: "Breath", title: "Notice the air on your face", body: "Is there a breeze? Is the air still? Warm or cool? Just notice. No right answer.", sense: "touch" },
+      { type: "Breath", title: "Watch something move in the wind", body: "A leaf, a blade of grass, your own hair. Watch it move. Let your breath match that rhythm.", sense: "sight" },
+      { type: "Movement", title: "Stretch up slowly", body: "Reach both arms overhead, slowly. Feel your spine lengthen. Hold for a breath, then bring them gently down.", sense: "move" },
+      { type: "Reset Moment", title: "Garden breath together", body: null, isReset: true, breathText: "Face each other if you can. Breathe in for 4 counts. Out for 6. Imagine your breath joining the garden's breath — all the plants quietly doing the same thing. Three rounds." },
+      { type: "Breath", title: "One last deep one", body: "Fill your lungs as fully as feels comfortable. Hold a moment. Then let it all go, slowly. Feel your shoulders drop.", sense: "touch" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  },
+  {
+    id: 7,
+    name: "The Scent Trail",
+    emoji: "🌺",
+    tagline: "Smell is the sense closest to memory. Use it for now.",
+    category: "sense",
+    accent: "#d4a0b8",
+    steps: [
+      { type: "Start", title: "Step outside and breathe in", body: "Just take one slow breath through your nose. What is the very first thing you smell?", sense: "smell" },
+      { type: "Scent", title: "Find something fragrant", body: "A flower, damp soil, cut grass, fresh air. Get close and really smell it. Does it remind you of anything — here, now?", sense: "smell" },
+      { type: "Scent", title: "Find something earthy", body: "Dig a tiny bit of soil or press a leaf against your palm. Notice what the earth smells like today.", sense: "smell" },
+      { type: "Movement", title: "Move to a new spot", body: "Walk 10–15 paces to a completely different area. Does the air smell different there?", sense: "move" },
+      { type: "Reset Moment", title: "Scent anchor", body: null, isReset: true, breathText: "Find one scent you can return to — something right here, right now. Breathe it in together. This scent belongs to today. To this safe moment. Breathe in. Breathe out slowly." },
+      { type: "Scent", title: "Your scent memory", body: "What scent from today will you remember? Give it a name — even a silly one. It's yours.", sense: "smell" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  },
+  {
+    id: 8,
+    name: "Weather Watchers",
+    emoji: "☁️",
+    tagline: "The sky is always doing something interesting.",
+    category: "calm",
+    accent: "#a8c4d4",
+    steps: [
+      { type: "Start", title: "Step outside and look up", body: "That's literally the whole first step. Just look at the sky. What's happening up there?", sense: "sight" },
+      { type: "Weather", title: "Describe the clouds", body: "Are there any? What shapes? What does the light look like today — harsh, soft, golden, grey? There is no wrong description.", sense: "sight" },
+      { type: "Weather", title: "Feel the temperature", body: "Hold your hand out, palm up. What temperature is the air today? Warmer or cooler than inside? Changing or still?", sense: "touch" },
+      { type: "Movement", title: "Face a different direction", body: "Turn 90°. Does the weather feel different facing this way? Wind, sun angle, temperature? Walk a few steps.", sense: "move" },
+      { type: "Reset Moment", title: "Sky breathing", body: null, isReset: true, breathText: "Keep looking at the sky. Breathe in as slowly as a cloud moves. Breathe out even slower. The weather has been happening all day without you. And it's fine. And so are you." },
+      { type: "Weather", title: "What will the weather do next?", body: "Make a tiny prediction — will it change in the next hour? You don't have to be right. Just wonder.", sense: "sight" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  },
+  {
+    id: 9,
+    name: "The Mindful Move",
+    emoji: "🚶",
+    tagline: "Walking, but slower than you think you need to.",
+    category: "move",
+    accent: "#9ab880",
+    steps: [
+      { type: "Start", title: "Step outside", body: "Before you walk anywhere, just stand. Feel both feet on the ground. Notice the weight of your body.", sense: "touch" },
+      { type: "Movement", title: "Slower than slow", body: "Take 10 steps as slowly as you possibly can. Feel each part of each footstep — heel, arch, toes. No rush.", sense: "move" },
+      { type: "Senses", title: "Stop and notice", body: "Stop wherever you are. Name one thing you can see, one you can hear, one you can feel. Just three.", sense: "sight" },
+      { type: "Movement", title: "Move with your senses open", body: "Walk normally now, but stay with your senses rather than your thoughts. Every time a thought arrives, notice it and return to what your feet feel.", sense: "move" },
+      { type: "Reset Moment", title: "Still point", body: null, isReset: true, breathText: "Stop walking. Completely still. Stand or sit. Feel the soles of your feet. Feel your breathing. You are here in this moment. Nowhere else is needed right now." },
+      { type: "Movement", title: "One free walk", body: "For the last two minutes, walk however you want. Fast, slow, in circles. Let your body decide. Just stay outside for a little longer.", sense: "move" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  },
+  {
+    id: 10,
+    name: "Leaf Library",
+    emoji: "🍃",
+    tagline: "Every leaf is a different shape. Just like every day.",
+    category: "sense",
+    accent: "#78a870",
+    steps: [
+      { type: "Start", title: "Step outside", body: "No rush. Just get yourself outside. Even just the doorstep counts.", sense: "move" },
+      { type: "Noticing", title: "Find 3 different leaves", body: "Collect 3 leaves that look different from each other — different shape, size, colour, or texture. Hold all three.", sense: "sight" },
+      { type: "Touch", title: "Feel each leaf", body: "Which is roughest? Which is smoothest? Which is thinnest? Put them in order in your hand.", sense: "touch" },
+      { type: "Noticing", title: "Hold one up to the light", body: "Hold a leaf up toward the light and look through it. What do you see? Veins, translucence, colour patterns?", sense: "sight" },
+      { type: "Reset Moment", title: "Leaf breath", body: null, isReset: true, breathText: "Hold your favourite leaf gently. Take three breaths together. In through the nose, out through the mouth. The leaf has been here longer than your hard day. It's fine. And so are you." },
+      { type: "Noticing", title: "Keep or return?", body: "Decide together — keep a leaf to press or take home? Or return it to where you found it? Either is right.", sense: "touch" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  },
+  {
+    id: 11,
+    name: "The Still Spot",
+    emoji: "🪑",
+    tagline: "Being still outside is underrated.",
+    category: "calm",
+    accent: "#c0b888",
+    steps: [
+      { type: "Start", title: "Find somewhere to sit outside", body: "A step, a chair, the ground, a bench. Somewhere you can stay still for a few minutes.", sense: "move" },
+      { type: "Stillness", title: "Just sit for 30 seconds", body: "No phone. No task. Just sit and let your eyes soften. Let the garden come to you.", sense: "sight" },
+      { type: "Senses", title: "What visits you?", body: "When you are still, what happens around you? A bird lands nearby? A bee passes? Wind moves something? Just notice.", sense: "sight" },
+      { type: "Stillness", title: "Close your eyes", body: "With your eyes closed, how does the garden sound? Feel? Smell? Stay like this for 60 seconds if it feels okay.", sense: "hear" },
+      { type: "Reset Moment", title: "Being held by the earth", body: null, isReset: true, breathText: "Feel the surface beneath you — however hard or soft. It's holding your weight. You don't have to hold yourself right now. Breathe out. Let the ground do it. Three slow breaths." },
+      { type: "Stillness", title: "One thing you didn't notice at first", body: "After all this stillness, what do you notice now that you didn't see when you arrived?", sense: "sight" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  },
+  {
+    id: 12,
+    name: "Shadow Play",
+    emoji: "🌒",
+    tagline: "Shadows are just shapes of light.",
+    category: "sense",
+    accent: "#9088a8",
+    steps: [
+      { type: "Start", title: "Step outside", body: "Find where the light and shadow meet — a doorway, the edge of a building, under a tree.", sense: "move" },
+      { type: "Shadows", title: "Find your shadow", body: "Stand somewhere with clear light. Where is your shadow? Is it long or short today? Stretch your arms — watch it change.", sense: "sight" },
+      { type: "Shadows", title: "Find a shadow made by nature", body: "A tree, a plant, a fence post. Find a shadow cast by something natural and trace its shape with your eyes.", sense: "sight" },
+      { type: "Movement", title: "Step in and out of shadow", body: "Find the boundary between light and shade. Step in — feel the temperature difference. Step out — feel it again. Move slowly back and forth.", sense: "move" },
+      { type: "Reset Moment", title: "Shadow pause", body: null, isReset: true, breathText: "Stand in the shade. Breathe out. The shadow is just the absence of light — not darkness. It's a cool, quiet space to just exist for a moment. Breathe together. Three breaths in the shade." },
+      { type: "Shadows", title: "The most interesting shadow", body: "Which shadow in this space is the most interesting or unusual? What's making it? Look carefully.", sense: "sight" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  },
+  {
+    id: 13,
+    name: "The Growing Things",
+    emoji: "🌱",
+    tagline: "Things grow slowly. And that is okay.",
+    category: "connect",
+    accent: "#68a870",
+    steps: [
+      { type: "Start", title: "Step outside together", body: "Walk side by side if you can — or just both be in the same outdoor space.", sense: "move" },
+      { type: "Noticing", title: "Find the newest growth", body: "What is the most recently alive thing in this garden? A tiny shoot, a new bud, fresh grass tips? Find it together.", sense: "sight" },
+      { type: "Connect", title: "Each pick a favourite plant", body: "Each person picks a plant or growing thing in the space. No need to explain why. Just pick one you're drawn to.", sense: "sight" },
+      { type: "Movement", title: "Walk the whole space slowly", body: "Do a slow loop of the outside space together. No talking needed — just walking and noticing what's alive.", sense: "move" },
+      { type: "Reset Moment", title: "Growing together", body: null, isReset: true, breathText: "Stand near each other. Breathe in together on a count of three... and breathe out together. Just like plants, you're growing at your own pace. That's exactly right. Three more breaths." },
+      { type: "Connect", title: "Tell each other one thing", body: "Each person says one thing they noticed outside that they liked. It can be tiny. 'I liked the beetle.' That's enough.", sense: "sight" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  },
+  {
+    id: 14,
+    name: "The Bird Watch",
+    emoji: "🐦",
+    tagline: "Birds are always moving. You can be still.",
+    category: "calm",
+    accent: "#a0b0c0",
+    steps: [
+      { type: "Start", title: "Step outside quietly", body: "Try to be a little quieter than usual as you come outside. Soft steps. Easy movements.", sense: "move" },
+      { type: "Watching", title: "Listen for bird sounds", body: "Before you look, just listen. How many different bird calls can you count? Are they close or far?", sense: "hear" },
+      { type: "Watching", title: "Spot a bird", body: "Find one bird in this space — in the air, on a branch, on the ground. Just watch it for 30 seconds. Where does it go?", sense: "sight" },
+      { type: "Movement", title: "Move slowly toward a spot birds seem to like", body: "Where do the birds seem to gather? Edge toward it gently, without rushing. See how close you can get before they move.", sense: "move" },
+      { type: "Reset Moment", title: "Bird breath", body: null, isReset: true, breathText: "Watch the sky space where birds might pass. Breathe as slowly as a bird glides. In... and... out. You don't have to go anywhere. You can watch things move while you stay still. Three breaths." },
+      { type: "Watching", title: "The last bird you see", body: "Before you head in, catch one last glimpse of a bird — any bird. Watch until it's out of sight.", sense: "sight" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  },
+  {
+    id: 15,
+    name: "The Water Quest",
+    emoji: "💧",
+    tagline: "Water — even small amounts — resets the nervous system.",
+    category: "calm",
+    accent: "#70a8c0",
+    steps: [
+      { type: "Start", title: "Step outside and bring water", body: "Grab a glass or bottle of water before you go out. Just having it with you counts as the first step.", sense: "move" },
+      { type: "Water", title: "Feel the water outside", body: "Pour a little water on the grass or soil. Watch it absorb. How quickly does the earth drink it in?", sense: "sight" },
+      { type: "Water", title: "Feel water on your hands", body: "Pour a little water over your hands — or find a tap, puddle, or water feature nearby. Feel the temperature. Cold or warm?", sense: "touch" },
+      { type: "Movement", title: "Look for water in nature", body: "Look for any moisture — dew on a leaf, a puddle, condensation on a surface, a pipe or tap. Find where water lives in this space.", sense: "sight" },
+      { type: "Reset Moment", title: "Sip and breathe", body: null, isReset: true, breathText: "Take a slow sip of water. Feel it cool and real in your mouth. This is your body being cared for right now. Breathe out slowly. You are here. You drank water today. That counts. Three breaths." },
+      { type: "Water", title: "One cold-or-warm moment", body: "Hold something cold (your water bottle, a stone in shade) or warm (a sun-warmed surface). Feel that temperature fully in your hand.", sense: "touch" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  },
+  {
+    id: 16,
+    name: "Sunshine & Shade",
+    emoji: "☀️",
+    tagline: "Let warmth be something your body feels, not just a thought.",
+    category: "sense",
+    accent: "#d4b840",
+    steps: [
+      { type: "Start", title: "Step outside", body: "Find the spot where you can feel whether it's sunny or overcast right now.", sense: "move" },
+      { type: "Warmth", title: "Find the warmest spot", body: "Move around until you find the warmest patch of the garden — where sunlight has been sitting the longest.", sense: "touch" },
+      { type: "Warmth", title: "Hold your hands in sunshine", body: "If there's sun, hold your palms up to it for 20–30 seconds. Feel warmth spread across your skin.", sense: "touch" },
+      { type: "Movement", title: "Move between warm and cool", body: "Walk back and forth between a sunny patch and a shady spot. Notice the temperature shift on your face and arms each time.", sense: "move" },
+      { type: "Reset Moment", title: "Sun breath", body: null, isReset: true, breathText: "If the sun is out, turn your face toward it with eyes closed. Breathe in warmth. Breathe out tension. If cloudy, imagine the sun behind the clouds — it's always there. Three breaths." },
+      { type: "Warmth", title: "A surface warmed by sun", body: "Find a stone, a wall, or any surface that has been sitting in sunlight. Press your palm against it. Feel stored warmth.", sense: "touch" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  },
+  {
+    id: 17,
+    name: "The Team Quest",
+    emoji: "🤝",
+    tagline: "Two (or more) brains in a garden — one shared mission.",
+    category: "connect",
+    accent: "#d4909a",
+    steps: [
+      { type: "Start", title: "Step outside together", body: "Everyone needs to actually be outside. Even if one of you needs a bit of coaxing. That's okay. You're here now.", sense: "move" },
+      { type: "Connect", title: "Each person: pick a direction", body: "Every person in the group picks a compass direction — north, south, east, west. Walk 10 paces in your direction. What do you see?", sense: "move" },
+      { type: "Connect", title: "Report back", body: "Come back to the middle. Each person says one thing they saw in their direction. Everyone listens.", sense: "sight" },
+      { type: "Movement", title: "Find something together", body: "As a group, agree on one mission: find the oldest thing in the garden, the softest thing, or the most hidden thing. Go look.", sense: "move" },
+      { type: "Reset Moment", title: "Group reset", body: null, isReset: true, breathText: "Stand in a circle or side by side. Breathe in together on a quiet count: 1, 2, 3, 4. Breathe out together: 1, 2, 3, 4, 5, 6. You are all here. In this garden. In this moment. Three rounds." },
+      { type: "Connect", title: "One compliment each", body: "Each person says one kind thing to another person in the group. It can be simple. 'Thanks for coming outside with me.' That is enough.", sense: "hear" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  },
+  {
+    id: 18,
+    name: "Night Garden",
+    emoji: "🌙",
+    tagline: "The garden is different in the dark. In a good way.",
+    category: "calm",
+    accent: "#7070a8",
+    steps: [
+      { type: "Start", title: "Step outside in the evening", body: "This quest works best after sunset or near dusk. Step out and let your eyes adjust before you do anything else.", sense: "move" },
+      { type: "Night", title: "Listen", body: "Night sounds are different from day sounds. What can you hear that you wouldn't hear in the daytime? What has gone quiet?", sense: "hear" },
+      { type: "Night", title: "Look for the sky", body: "Where is the moon — is it visible? Stars? The glow of clouds? What's happening in the sky above your garden tonight?", sense: "sight" },
+      { type: "Movement", title: "Move carefully in the dark", body: "Walk slowly around your outside space. Notice how your body moves differently when you can see less. More careful. More present.", sense: "move" },
+      { type: "Reset Moment", title: "Night breath", body: null, isReset: true, breathText: "Stand still in the dark. Let the night hold you. Breathe in cool night air. Breathe out. In the dark, no one can see you trying. You're just here. Breathing. That is everything. Three slow breaths." },
+      { type: "Night", title: "One thing that only exists at night", body: "Find one thing that you can only experience in the garden at this time of day. The temperature, a smell, a sound, the stars. Name it.", sense: "sight" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  },
+  {
+    id: 19,
+    name: "The Mud & Roots Quest",
+    emoji: "🌍",
+    tagline: "Get low. Get real. The earth doesn't judge.",
+    category: "move",
+    accent: "#9a7850",
+    steps: [
+      { type: "Start", title: "Step outside in shoes you don't mind getting dirty", body: "Permission granted to not be precious about mess today. That's the whole spirit of this quest.", sense: "move" },
+      { type: "Earth", title: "Dig a small hole", body: "Find a patch of soil or grass edge. Dig with a stick, a finger, or a spade — just enough to see below the surface. What's under there?", sense: "touch" },
+      { type: "Earth", title: "Look at the roots", body: "Even in a small clump of grass, there are roots. Pull a tiny piece up and look. Roots are why things hold together.", sense: "sight" },
+      { type: "Movement", title: "Press your feet into the earth", body: "Find soft ground and press your feet down firmly — even with shoes on. Feel the ground respond. Push down. The earth pushes back.", sense: "touch" },
+      { type: "Reset Moment", title: "Rooted breath", body: null, isReset: true, breathText: "Stand with feet wide. Press down into the earth. Breathe in — imagine roots growing from your feet into the soil. Breathe out — feel held. Steady. Supported. Three deep breaths." },
+      { type: "Earth", title: "Replace and restore", body: "Put any soil or grass back where it belongs. Pat it gently. You found what was under there. Now the earth can carry on.", sense: "touch" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  },
+  {
+    id: 20,
+    name: "The Last Light",
+    emoji: "🌅",
+    tagline: "A gentle ending to whatever kind of day it's been.",
+    category: "connect",
+    accent: "#d4905a",
+    steps: [
+      { type: "Start", title: "Step outside before it gets dark", body: "Late afternoon or early evening — find the garden in that golden hour light if you can.", sense: "move" },
+      { type: "Light", title: "Find where the light lands", body: "Where is the light falling most beautifully right now? On a leaf, a wall, the tops of things? Just find it.", sense: "sight" },
+      { type: "Reflection", title: "Name one thing about today", body: "What happened today — one true thing, good or hard or both? You don't have to say it out loud. Just hold it.", sense: "sight" },
+      { type: "Movement", title: "Walk as the light moves", body: "Walk to wherever the last patch of light is moving across your garden. Follow it slowly. Let the day slow down with you.", sense: "move" },
+      { type: "Reset Moment", title: "Ending breath", body: null, isReset: true, breathText: "Watch the light together. Breathe in. This day happened. You are still here. That means something. Breathe out slowly. Let today start to settle. Three soft breaths as the light fades." },
+      { type: "Light", title: "One word for today", body: "Each person — even one word for today. 'Hard.' 'Okay.' 'Better.' 'Done.' Any word is right. Say it or just think it.", sense: "sight" },
+      { type: "Wins Jar", title: null, body: null, isWins: true }
+    ]
+  }
+];
+
+// ═══════════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════════
+let state = {
+  completedQuests: JSON.parse(localStorage.getItem('sgq_completed') || '[]'),
+  wins: JSON.parse(localStorage.getItem('sgq_wins') || '[]'),
+  currentQuest: null,
+  currentStep: 0,
+  winsText: ''
+};
+
+// ═══════════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════════
+function init() {
+  renderQuestGrid('all');
+  renderWinsHistory();
+}
+
+function renderQuestGrid(filter) {
+  const grid = document.getElementById('questGrid');
+  const filtered = filter === 'all' ? QUESTS : QUESTS.filter(q => q.category === filter);
+  
+  grid.innerHTML = filtered.map((q, i) => {
+    const done = state.completedQuests.includes(q.id);
+    return `
+    <div class="quest-card ${done ? 'completed' : ''}" 
+         style="--accent: ${q.accent}; animation-delay: ${i * 0.05}s"
+         onclick="startQuest(${q.id})">
+      <span class="quest-emoji">${q.emoji}</span>
+      <div class="quest-name">${q.name}</div>
+      <div class="quest-tagline">${q.tagline}</div>
+      <div class="quest-meta">
+        <span class="quest-tag">${q.steps.length - 1} steps</span>
+        <span class="quest-tag" style="text-transform:capitalize">${q.category}</span>
+        ${done ? '<span class="quest-tag" style="background:#e8f8e8;color:#3c6e47">✓ Complete</span>' : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function filterQuests(cat, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderQuestGrid(cat);
+}
+
+function renderWinsHistory() {
+  const container = document.getElementById('winsHistory');
+  const list = document.getElementById('winsList');
+  if (state.wins.length === 0) { container.style.display = 'none'; return; }
+  container.style.display = 'block';
+  list.innerHTML = state.wins.slice().reverse().map(w => `
+    <div class="win-entry">
+      <div class="win-quest">${w.emoji} ${w.quest}</div>
+      <div class="win-text">${w.text}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════
+//  QUEST ENGINE
+// ═══════════════════════════════════════════
+function startQuest(id) {
+  const quest = QUESTS.find(q => q.id === id);
+  state.currentQuest = quest;
+  state.currentStep = 0;
+  state.winsText = '';
+
+  // Header
+  document.getElementById('questTitle').textContent = quest.emoji + ' ' + quest.name;
+  document.getElementById('questTagline').textContent = quest.tagline;
+
+  // Build steps
+  renderSteps();
+  updateProgress();
+
+  showScreen('quest-screen');
+  window.scrollTo(0, 0);
+}
+
+function renderSteps() {
+  const quest = state.currentQuest;
+  const container = document.getElementById('stepsContainer');
+  container.innerHTML = '';
+
+  quest.steps.forEach((step, i) => {
+    if (step.isReset) {
+      container.appendChild(buildResetCard(step, i));
+    } else if (step.isWins) {
+      container.appendChild(buildWinsCard(i));
+    } else {
+      container.appendChild(buildStepCard(step, i));
+    }
+  });
+
+  updateStepStates();
+}
+
+function buildStepCard(step, i) {
+  const div = document.createElement('div');
+  div.className = 'step-card locked';
+  div.id = `step-${i}`;
+  div.style.animationDelay = `${i * 0.07}s`;
+
+  const senseEmoji = { sight: '👁️', touch: '🖐️', hear: '👂', smell: '👃', move: '🏃', taste: '👅' };
+  const se = senseEmoji[step.sense] || '🌿';
+
+  div.innerHTML = `
+    <div class="step-type">${step.type} ${se}</div>
+    <h3>${step.title}</h3>
+    <p>${step.body}</p>
+    <span class="print-checklist-box"></span>
+    <button class="step-btn" id="step-btn-${i}" onclick="completeStep(${i})">
+      I did this ✓
+    </button>`;
+  return div;
+}
+
+function buildResetCard(step, i) {
+  const div = document.createElement('div');
+  div.className = 'reset-card';
+  div.id = `step-${i}`;
+  div.innerHTML = `
+    <div class="reset-icon">🫧</div>
+    <div class="step-type" style="color:var(--earth)">System Reset · Co-Regulation Pause</div>
+    <h3>${step.title || 'The Reset Moment'}</h3>
+    <p>${step.breathText}</p>
+    <span class="print-checklist-box"></span>
+    <button class="breath-btn" onclick="completeStep(${i})">We breathed together ✓</button>`;
+  return div;
+}
+
+function buildWinsCard(i) {
+  const div = document.createElement('div');
+  div.className = 'wins-jar-card';
+  div.id = `step-${i}`;
+  div.innerHTML = `
+    <h3>🫙 Wins Jar</h3>
+    <p>You finished this quest. That's real. Fill in one sentence below — what actually happened today?</p>
+    <p style="font-style:italic; font-size:13px; margin-bottom:10px;">
+      Examples: "I thought I couldn't, but I went outside." · "We stayed longer than expected." · "It was hard and I did it anyway."
+    </p>
+    <textarea class="wins-textarea" id="wins-input" placeholder="What actually happened was…" rows="3"></textarea>
+    <button class="complete-btn" onclick="finishQuest()">🌟 Complete This Quest</button>`;
+  return div;
+}
+
+function updateStepStates() {
+  const quest = state.currentQuest;
+  quest.steps.forEach((_, i) => {
+    const card = document.getElementById(`step-${i}`);
+    if (!card) return;
+    card.classList.remove('locked', 'active', 'done');
+    if (i < state.currentStep) {
+      card.classList.add('done');
+      const btn = card.querySelector('.step-btn, .breath-btn');
+      if (btn && !btn.classList.contains('complete-btn')) {
+        btn.textContent = '✓ Done';
+        btn.classList.add('done-btn');
+        btn.disabled = true;
+      }
+    } else if (i === state.currentStep) {
+      card.classList.add('active');
+    } else {
+      card.classList.add('locked');
+    }
+  });
+}
+
+function completeStep(i) {
+  if (i !== state.currentStep) return;
+  state.currentStep = i + 1;
+  updateStepStates();
+  updateProgress();
+
+  // Scroll next step into view
+  setTimeout(() => {
+    const next = document.getElementById(`step-${state.currentStep}`);
+    if (next) next.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, 200);
+}
+
+function updateProgress() {
+  const quest = state.currentQuest;
+  const total = quest.steps.length;
+  const pct = Math.min(100, Math.round(15 + (state.currentStep / total) * 85));
+  document.getElementById('progressFill').style.width = pct + '%';
+  const labels = ['Started ✓', 'Going well…', 'Halfway!', 'Almost done…', 'Just the last step!', '100% Done! 🌟'];
+  const li = Math.min(labels.length - 1, Math.floor((pct / 100) * labels.length));
+  document.getElementById('progressLabel').textContent = labels[li];
+}
+
+function finishQuest() {
+  const quest = state.currentQuest;
+  const winsInput = document.getElementById('wins-input');
+  const winsText = winsInput ? winsInput.value.trim() : '';
+
+  // Save win
+  if (winsText) {
+    state.wins.push({ quest: quest.name, emoji: quest.emoji, text: winsText });
+    localStorage.setItem('sgq_wins', JSON.stringify(state.wins));
+  }
+
+  // Mark complete
+  if (!state.completedQuests.includes(quest.id)) {
+    state.completedQuests.push(quest.id);
+    localStorage.setItem('sgq_completed', JSON.stringify(state.completedQuests));
+  }
+
+  // Celebrate
+  document.getElementById('celebrateEmoji').textContent = quest.emoji;
+  document.getElementById('celebrateTitle').textContent = 'You did it. ' + quest.emoji;
+  document.getElementById('celebrateSub').textContent = `The ${quest.name} quest is complete. You showed up for yourself today. That is not small.`;
+  document.getElementById('winFact').textContent = winsText
+    ? `"${winsText}"`
+    : 'You went outside. You completed all the steps. That happened today.';
+
+  showScreen('celebrate-screen');
+  window.scrollTo(0, 0);
+}
+
+// ═══════════════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════════════
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function goHome() {
+  showScreen('home');
+  renderQuestGrid('all');
+  renderWinsHistory();
+  document.querySelector('.filter-btn').classList.add('active');
+  window.scrollTo(0, 0);
+}
+
+function printQuestFromCelebrate() {
+  showScreen('quest-screen');
+  setTimeout(() => { window.print(); showScreen('celebrate-screen'); }, 300);
+}
+
+function toggleCrisis() {
+  const content = document.getElementById('crisisContent');
+  const arrow = document.getElementById('crisisArrow');
+  const open = content.classList.toggle('open');
+  arrow.textContent = open ? '▲' : '▼';
+}
+
+// ═══════════════════════════════════════════
+//  START
+// ═══════════════════════════════════════════
+init();
+</script>
+</body>
+</html>
